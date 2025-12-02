@@ -1,0 +1,71 @@
+<!-- templates/reports_empleado_cedula.html -->
+
+{% extends "base_letterhead.html" %}
+{% block content %}
+
+<section>
+  <div style="margin-bottom: 8px;">
+    <h2 style="margin:0; font-size: 1.5rem;">Nombre: {{ item.nombre or '—' }} {{ item.apellido_p or '—' }} {{ item.apellido_m or '—' }}</h2>
+    <p style="margin:.25rem 0 0; color:#6b7280;">Código de Empleado: {{ item.codigo }} </p>
+  </div>
+
+<!-- Foto del empleado - TAMAÑO CONSISTENTE -->
+{% if pdf %}
+  {# En PDF, usar data URI si está disponible #}
+  {% if item.foto_data_uri %}
+  <div style="margin: 12px 0; text-align: center;">
+    <img src="{{ item.foto_data_uri }}" alt="Foto del empleado" style="width: 250px; height: auto; border-radius: 8px; object-fit: contain; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+  </div>
+  {% else %}
+  <div style="margin: 12px 0; padding: 20px; text-align: center; background: #f3f4f6; border-radius: 8px; color: #9ca3af; width: 250px; margin-left: auto; margin-right: auto;">
+    Sin foto disponible
+  </div>
+  {% endif %}
+{% else %}
+  {# En HTML, necesitar URL absoluta porque el documento se abre desde un blob #}
+  {% if item.foto_path and item.foto_path != '/uploads/placeholder.png' %}
+    {% set foto_base = request.base_url if request else '/' %}
+    {% set foto_url = item.foto_data_uri or (foto_base ~ item.foto_path.lstrip('/')) %}
+  <div style="margin: 12px 0; text-align: center;">
+    <img src="{{ foto_url }}" alt="Foto del empleado" style="width: 250px; height: auto; border-radius: 8px; object-fit: contain; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+  </div>
+  {% else %}
+  <div style="margin: 12px 0; padding: 20px; text-align: center; background: #f3f4f6; border-radius: 8px; color: #9ca3af; width: 250px; margin-left: auto; margin-right: auto;">
+    Sin foto disponible
+  </div>
+  {% endif %}
+{% endif %}
+
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px 20px;">
+    <!-- Información General -->
+    <div style="grid-column: 1 / -1; margin-top: 8px; padding-top: 6px; border-top: 1px dashed #e5e7eb;">
+      <h3 style="margin:0 0 6px; font-size: 1rem; color:#374151;">Información General</h3>
+    </div>
+
+    <div><strong>RFC:</strong> {{ item.rfc or '—' }}</div>
+    <div><strong>CURP:</strong> {{ item.curp or '—' }}</div>
+    <div style="grid-column: 1 / -1;"><strong>Celular:</strong> {{ item.celular or '—' }}</div>
+    <div><strong>Teléfono:</strong> {{ item.telefono or '—' }}</div>
+
+    <!-- Catalogación -->
+    <div style="grid-column: 1 / -1; margin-top: 8px; padding-top: 6px; border-top: 1px dashed #e5e7eb;">
+      <h3 style="margin:0 0 6px; font-size: 1rem; color:#374151;">Catalogación</h3>
+    </div>
+
+    <div><strong>E-mail:</strong> {{ item.email or '—' }}</div>
+    <div><strong>Dirección:</strong> {{ item.direccion or '—' }}, {{ item.colonia or '—' }}, {{ item.ciudad or '—' }}, {{ item.estado or '—' }}, {{ item.cp or '—' }}</div>
+    <div><strong>Sexo:</strong> {{ item.sexo or '—' }}</div>
+    <div><strong>Estado Civil:</strong> {{ item.estado_civil or '—' }}</div>
+    <div><strong>Grado de Estudios:</strong> {{ item.grado_estudios or '—' }}</div>
+
+    <!-- Fechas -->
+    <div style="grid-column: 1 / -1; margin-top: 8px; padding-top: 6px; border-top: 1px dashed #e5e7eb;">
+      <h3 style="margin:0 0 6px; font-size: 1rem; color:#374151;">Fechas</h3>
+    </div>
+    <div><strong>Fecha de Nacimiento:</strong> {{ item.fecha_nacimiento or '—' }}</div>
+    <div><strong>Fecha de Alta:</strong> {{ item.fecha_alta or '—' }}</div>
+    
+  </div>
+</section>
+
+{% endblock %}

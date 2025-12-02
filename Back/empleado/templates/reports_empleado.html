@@ -1,0 +1,460 @@
+<!-- templates/reports_empleado.html -->
+
+{% extends "base_letterhead.html" %}
+{% block content %}
+
+{% if not pdf %}
+<style>
+  /* Tabla compacta */
+  .report-table td,
+  .report-table th {
+    white-space: nowrap;
+  }
+
+  /* Oculta Acciones en impresión */
+  @media print {
+    .print-hidden {
+      display: none !important;
+    }
+  }
+
+  .btn-link {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: #0b6bd3;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* Modal cédula */
+  dialog#dlgCedula {
+    border: none;
+    border-radius: 12px;
+    padding: 0;
+    max-width: 960px;
+    width: 92vw;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, .35);
+  }
+
+  .cedula-wrap {
+    padding: 0;
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .cedula-letterhead {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .cedula-logo {
+    width: 120px;
+    height: auto;
+  }
+
+  .cedula-titles h3 {
+    margin: 0;
+    font-size: 1.5rem;
+  }
+
+  .cedula-titles p {
+    margin: .25rem 0 0;
+    color: #6b7280;
+    font-size: .95rem;
+  }
+
+  .cedula-body {
+    padding: 18px 22px;
+  }
+
+  .cedula-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 20px;
+    align-items: start;
+  }
+
+  .section {
+    grid-column: 1 / -1;
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px dashed #e5e7eb;
+  }
+
+  .section h4 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    color: #374151;
+  }
+
+  .field {
+    display: contents;
+  }
+
+  .label {
+    color: #374151;
+    font-weight: 600;
+  }
+
+  .value {
+    color: #111827;
+  }
+
+  .dlg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+    padding: 12px 16px;
+    border-top: 1px solid #e5e7eb;
+    background: #f9fafb;
+  }
+
+  .btn {
+    border: 1px solid #d1d5db;
+    background: white;
+    padding: 8px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .btn.primary {
+    background: #0b6bd3;
+    color: white;
+    border-color: #0b6bd3;
+  }
+
+  /* Foto en modal */
+  .cedula-foto {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+
+  @media (max-width: 720px) {
+    .cedula-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .cedula-logo {
+      width: 96px;
+    }
+  }
+</style>
+{% endif %}
+
+<section>
+  <p class="lead">Total de registros: <strong>{{ total }}</strong></p>
+
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th style="width: 120px;">Código</th>
+        <th style="width: 120px;">Nombre</th>
+        <th>Apellido Paterno</th>
+        <th>Apellido Materno</th>
+        <th>RFC</th>
+        {% if not pdf %}<th class="print-hidden" style="width: 140px;">Acciones</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in items %}
+      <tr>
+        <td>{{ r.codigo }}</td>
+        <td>{{ r.nombre or "—" }}</td>
+        <td>{{ r.apellido_p or "—" }}</td>
+        <td>{{ r.apellido_m or "—" }}</td>
+        <td>{{ r.rfc or "—" }}</td>
+        {% if not pdf %}
+        <td class="print-hidden">
+          <button class="btn-link" title="Ver detalles del empleado"
+            onclick="abrirCedula('{{ r.id_empleado }}','{{ r.codigo|e }}')">
+            Ver detalles
+          </button>
+        </td>
+        {% endif %}
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="4" class="empty">Sin resultados</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+{% if not pdf %}
+<!-- ===== Modal de Detalle del Empleado ===== -->
+<dialog id="dlgCedula">
+  <div class="cedula-wrap">
+    <div class="cedula-letterhead">
+      <img src="{{ (request.url_for('empleado_static', path='img/Logo.jpg') if request else '') }}" alt="Logo"
+        class="cedula-logo">
+      <div class="cedula-titles">
+        <h3 id="c_titulo">Detalle del Empleado</h3>
+        <p id="c_sub">—</p>
+      </div>
+    </div>
+
+    <div class="cedula-body">
+      <div class="cedula-grid">
+        <!-- Foto -->
+        <div class="section">
+          <h4>Imagen</h4>
+        </div>
+        <div class="field" style="grid-column: 1 / -1; text-align: center;">
+          <img id="c_foto" src="" alt="Foto del empleado" class="cedula-foto" style="display:none;">
+          <p id="c_sin_foto" style="color: #9ca3af;">Sin foto disponible</p>
+        </div>
+
+        <!-- Información general -->
+        <div class="section">
+          <h4>Información General</h4>
+        </div>
+
+        <div class="field">
+          <div class="label">Código</div>
+          <div class="value" id="c_codigo">—</div>
+        </div>
+        <div class="field">
+          <div class="label">Nombre</div>
+          <div class="value" id="c_nombre">—</div>
+        </div>
+
+        <div class="field" style="grid-column: 1 / -1;">
+          <div class="label">Apellido Paterno</div>
+          <div class="value" id="c_apellido_p">—</div>
+        </div>
+
+        <div class="field" style="grid-column: 1 / -1;">
+          <div class="label">Apellido Materno</div>
+          <div class="value" id="c_apellido_m">—</div>
+        </div>
+
+        <!-- Catalogación -->
+        <div class="section">
+          <h4>Catalogación</h4>
+        </div>
+
+        <div class="field">
+          <div class="label">RFC</div>
+          <div class="value" id="c_rfc">—</div>
+        </div>
+        <div class="field">
+          <div class="label">CURP</div>
+          <div class="value" id="c_curp">—</div>
+        </div>
+
+        <div class="field">
+          <div class="label">Dirección</div>
+          <div class="value" id="c_direccion">—</div>
+        </div>
+        <div class="field">
+          <div class="label">Colonia</div>
+          <div class="value" id="c_colonia">—</div>
+        </div>
+        <div class="field">
+          <div class="label">Ciudad</div>
+          <div class="value" id="c_ciudad">—</div>
+        </div>
+        <div class="field">
+          <div class="label">Estado</div>
+          <div class="value" id="c_estado">—</div>
+        </div>
+        <div class="field">
+          <div class="label">Código Postal</div>
+          <div class="value" id="c_cp">—</div>
+        </div>
+
+        <!-- Fechas -->
+        <div class="section">
+          <h4>Fechas</h4>
+        </div>
+
+        <div class="field">
+          <div class="label">Sexo</div>
+          <div class="value" id="c_sexo">—</div>
+        </div>
+      </div>
+      <div class="field">
+          <div class="label">Grado de Estudios</div>
+          <div class="value" id="c_grado_estudios">—</div>
+      </div>
+      <div class="field">
+          <div class="label">Fecha de Nacimiento</div>
+          <div class="value" id="c_fecha_nacimiento">—</div>
+        </div>
+      <div class="field">
+          <div class="label">Fecha de Alta</div>
+          <div class="value" id="c_fecha_alta">—</div>
+        </div>
+    </div>
+
+    <div class="dlg-actions">
+      <button class="btn" onclick="window.print()">Imprimir</button>
+      <button class="btn" id="btnTgCedula" title="Enviar este detalle por Telegram">Enviar por Telegram</button>
+      <button class="btn primary" onclick="document.getElementById('dlgCedula').close()">Cerrar</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  const SERVER_API_BASE = "{{ request.base_url | trim('/') if request is defined else '' }}";
+  // ✅ Detectar API_BASE correctamente (funciona desde blob URLs también)
+  function getAPIBase() {
+    if (SERVER_API_BASE) {
+      console.log('Using server provided API base:', SERVER_API_BASE);
+      return SERVER_API_BASE;
+    }
+    console.log('🔍 getAPIBase() - Debugging:');
+    console.log('  window.location.href:', window.location.href);
+    console.log('  window.location.origin:', window.location.origin);
+    console.log('  document.referrer:', document.referrer);
+
+    // Si estamos en un blob URL, extraer el origin real del href
+    if (window.location.href.startsWith('blob:')) {
+      console.log('  ✅ Detected blob URL');
+      // El referer contiene la URL original
+      if (document.referrer) {
+        const url = new URL(document.referrer);
+        console.log('  ✅ Using referrer origin:', url.origin);
+        return url.origin;
+      }
+      // Fallback: asumir el servidor backend
+      console.log('  ⚠️ No referrer, using fallback');
+      return 'http://192.168.1.180:8000';
+    }
+    console.log('  ✅ Using window.location.origin');
+    return window.location.origin;
+  }
+
+  const API_BASE = getAPIBase();
+  console.log('📍 Final API_BASE:', API_BASE);
+
+  function safe(v) { return (v ?? '').toString().trim() || '—'; }
+
+  async function abrirCedula(idEmpleado, codigo){
+    console.log('🔵 abrirCedula called with:', { idEmpleado, codigo });
+
+    const params = new URLSearchParams(window.location.search);
+    params.set("view", "cedula");
+
+    if (idEmpleado && String(idEmpleado).trim() !== "") {
+      params.set("id_empleado", String(idEmpleado).trim());
+      params.delete("codigo");
+    } else if (codigo && String(codigo).trim() !== "") {
+      params.set("codigo", String(codigo).trim());
+      params.delete("id_empleado");
+    } else {
+      alert("No se encontró identificador para este empleado.");
+      return;
+    }
+
+    if (!params.get("titulo"))    params.set("titulo", "Detalle del Empleado");
+    if (!params.get("subtitulo")) params.set("subtitulo", "Información completa");
+
+    // ✅ Construir URL completa usando API_BASE
+    const url = API_BASE + "/reportes/empleado/html?" + params.toString();
+    console.log('🌐 Constructed URL:', url);
+
+    // ✅ Abrir con autenticación usando fetch + blob
+    try {
+      const token = localStorage.getItem('access_token');
+      console.log('🔑 Token exists:', !!token);
+
+      if (!token) {
+        alert('Debes iniciar sesión para ver los detalles');
+        return;
+      }
+
+      console.log('📡 Fetching URL:', url);
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'text/html'
+        }
+      });
+
+      console.log('📥 Response status:', response.status, response.statusText);
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+      }
+
+      const html = await response.text();
+      console.log('✅ HTML received, length:', html.length);
+
+      const blob = new Blob([html], { type: 'text/html; charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
+
+      console.log('🎯 Opening blob URL:', blobUrl);
+      window.open(blobUrl, '_blank', 'noopener');
+
+      // Limpiar el blob después de 10 segundos
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+
+    } catch (error) {
+      console.error('❌ Error al abrir detalles:', error);
+      alert('Error al abrir los detalles: ' + error.message);
+    }
+  }
+
+  async function sendCedulaTelegram() {
+    const dlg = document.getElementById('dlgCedula');
+    if (!dlg.open) return alert('Abre primero un detalle de empleado.');
+
+    const filters = {};
+    const idEmpleado = dlg.dataset.id_empleado?.trim();
+    const codigo = dlg.dataset.codigo?.trim();
+
+    if (idEmpleado) filters.id_empleado = idEmpleado;
+    else if (codigo) filters.codigo = codigo;
+    else return alert('No se encontró identificador para este empleado.');
+
+    let chatId = localStorage.getItem("tg_chat_id") || "";
+    chatId = prompt("chat_id de Telegram (se guarda localmente):", chatId ?? "") || "";
+    if (chatId) localStorage.setItem("tg_chat_id", chatId);
+
+    let message = prompt("Mensaje a enviar:", "Detalle del Empleado");
+    if (message === null || message.trim().toLowerCase() === "no") { alert("Envío cancelado."); return; }
+    if (message.trim() === "") message = "Detalle del Empleado";
+
+    const body = { message, format: "pdf", filters };
+    if (chatId) body.chat_id = chatId;
+
+    try {
+      if (typeof showBlocker === 'function') showBlocker("Enviando detalle a Telegram…");
+
+      const res = await fetch("/reportes/empleado/telegram", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) {
+        let errText = await res.text();
+        try { const j = JSON.parse(errText); errText = j.error || errText; } catch { }
+        throw new Error(errText || "Error HTTP " + res.status);
+      }
+      const data = await res.json();
+      alert("Detalle enviado a Telegram ✅");
+    } catch (err) {
+      alert("Error al enviar por Telegram: " + (err?.message || err));
+    } finally {
+      if (typeof hideBlocker === 'function') hideBlocker();
+    }
+  }
+
+  document.getElementById('btnTgCedula')?.addEventListener('click', sendCedulaTelegram);
+</script>
+{% endif %}
+
+{% endblock %}

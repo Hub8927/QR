@@ -1,0 +1,204 @@
+<!-- templates/base_letterhead.html    empleado-->
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>{{ titulo or "Reporte" }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  {# ===== CSS del reporte (condicional) ===== #}
+  {% if pdf %}
+    <style type="text/css">
+      {{ inline_css | safe }}
+    </style>
+  {% else %}
+    {% if request %}
+      <link rel="stylesheet" href="{{ request.url_for('empleado_static', path='css/report.css') }}">
+    {% endif %}
+  {% endif %}
+
+  {# Estilos críticos mínimos #}
+  <style>
+    @media print { .no-print { display: none; } }
+  </style>
+
+  {# ===== CSS del overlay (solo HTML; jamás en PDF) ===== #}
+  {% if not pdf %}
+  <style>
+    .blocker{
+      position:fixed; inset:0; z-index:9999;
+      display:flex; align-items:center; justify-content:center;
+      background:rgba(17,24,39,.55);
+      backdrop-filter:saturate(120%) blur(2px);
+    }
+    .blocker[hidden]{ display:none; }
+    .blocker .modal{
+      background:#fff; border-radius:12px; padding:24px 28px; min-width:280px;
+      box-shadow:0 10px 30px rgba(0,0,0,.2); text-align:center; font-family:inherit;
+    }
+    .blocker .spinner{
+      width:40px; height:40px; margin:0 auto 12px;
+      border:4px solid #e5e7eb; border-top-color:#0195ff; border-radius:50%;
+      animation:spin 1s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg) } }
+  </style>
+  {% endif %}
+</head>
+
+<body>
+  {# ===== Overlay bloqueador mientras se envía a Telegram (solo HTML) ===== #}
+  {% if not pdf %}
+  <div id="blocker" class="blocker no-print" hidden>
+    <div class="modal">
+      <div class="spinner"></div>
+      <p id="blocker-text">Enviando reporte a Telegram…</p>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <div class="topbar-stripe"></div>
+    <div class="topbar-accent"></div>
+  </header>
+
+  <!-- CABECERA CON LOGO Y TÍTULOS -->
+  <section class="letterhead">
+    <div class="brand">
+      <img
+        src="{{ (logo_file_uri if pdf else (request.url_for('empleado_static', path='img/Logo.jpg') if request else '')) }}"
+        alt="Logo" class="logo" width="150">
+      <div class="titles">
+        <h1 class="title">{{ titulo }}</h1>
+        {% if subtitulo %}<p class="subtitle">{{ subtitulo }}</p>{% endif %}
+        <p class="meta">Generado: {{ generado }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENIDO -->
+  <main class="content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- PIE -->
+  <footer class="footer">
+    <div class="footer-row">
+      <div class="fcell">
+        <div class="icon">📍</div>
+        <div class="ftext">{{ org_direccion }}</div>
+      </div>
+      <div class="fcell">
+        <div class="icon">📞</div>
+        <div class="ftext">{{ org_tel }}</div>
+      </div>
+      <div class="fcell">
+        <div class="icon">✉</div>
+        <div class="ftext">{{ org_mail }}</div>
+      </div>
+      <div class="fcell">
+        <div class="icon">🌐</div>
+        <div class="ftext">{{ org_web }}</div>
+      </div>
+    </div>
+    <div class="footer-stripe"></div>
+  </footer>
+
+  {# Botones de acciones (solo HTML) #}
+  {% if not pdf %}
+  <div class="no-print actions">
+    <button onclick="window.print()">Imprimir / Guardar como PDF</button>
+    <button id="tgBtn" onclick="sendTelegram()" title="Enviar el reporte por Telegram">
+      Enviar por Telegram
+    </button>
+  </div>
+  {% endif %}
+
+  {# ===== JS: helpers + envío a Telegram (solo HTML) ===== #}
+  {% if not pdf %}
+  <script>
+    function getFiltersFromURL() {
+      const params = new URLSearchParams(window.location.search);
+      const filters = {};
+      let limit = null;
+      params.forEach((value, key) => {
+        if (key === "titulo" || key === "subtitulo") return;
+        if (key === "limit") { limit = parseInt(value, 10) || null; return; }
+        filters[key] = value;
+      });
+      return { filters, limit };
+    }
+
+    function showBlocker(msg){
+      const b = document.getElementById("blocker");
+      const t = document.getElementById("blocker-text");
+      if (t && msg) t.textContent = msg;
+      b.hidden = false;
+      document.body.style.overflow = "hidden";
+      document.querySelectorAll("button, a, input, select, textarea").forEach(el => {
+        el.dataset._disabled_before_block = el.disabled ? "1" : "0";
+        el.disabled = true;
+        el.style.pointerEvents = "none";
+      });
+    }
+
+    function hideBlocker(){
+      const b = document.getElementById("blocker");
+      b.hidden = true;
+      document.body.style.overflow = "";
+      document.querySelectorAll("button, a, input, select, textarea").forEach(el => {
+        if (el.dataset._disabled_before_block === "0") el.disabled = false;
+        el.style.pointerEvents = "";
+        delete el.dataset._disabled_before_block;
+      });
+    }
+
+    async function sendTelegram() {
+      let chatId = localStorage.getItem("tg_chat_id") || "";
+      chatId = prompt("chat_id de Telegram (se guarda localmente, deja vacío si está configurado en el servidor):", chatId ?? "") || "";
+      if (chatId) localStorage.setItem("tg_chat_id", chatId);
+
+      
+      let message = prompt("Mensaje a enviar:", "Catálogo de empleado");
+
+        if (message === null || message.trim().toLowerCase() === "no") {
+          alert("Envío cancelado.");
+          return;
+        }
+
+        if (message.trim() === "") {
+          message = "Listado";
+        }
+
+
+      const { filters, limit } = getFiltersFromURL();
+
+      const body = { message, format: "pdf", filters };
+      if (limit != null) body.limit = limit;
+      if (chatId) body.chat_id = chatId;
+
+      try {
+        showBlocker("Enviando reporte a Telegram…");
+        const res = await fetch("/reportes/empleado/telegram", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        if (!res.ok) {
+          let errText = await res.text();
+          try { const j = JSON.parse(errText); errText = j.error || errText; } catch {}
+          throw new Error(errText || "Error HTTP " + res.status);
+        }
+        const data = await res.json();
+        alert("Enviado a Telegram ✅ Total de registros: " + (data.total_items ?? "¿?"));
+      } catch (err) {
+        alert("Error al enviar por Telegram: " + (err?.message || err));
+      } finally {
+        hideBlocker();
+      }
+    }
+  </script>
+  {% endif %}
+</body>
+</html>

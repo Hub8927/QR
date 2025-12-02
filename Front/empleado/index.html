@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8">
+  <title>Empleados - Admin SAD</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="../../assets/styles.css">
+  <link rel="manifest" href="../../assets/manifest.webmanifest">
+  <meta name="theme-color" content="#667eea">
+  <script src="../../assets/config.js"></script>
+  <script type="module" src="../../assets/core-v3.js"></script>
+</head>
+
+<body>
+  <!-- Sidebar -->
+  <!-- SIDEBAR NUEVO (placeholder) -->
+<aside class="sidebar">
+  <div class="sidebar-header text-center">
+    <div class="d-flex align-items-center justify-content-center gap-2">
+      <img src="../../assets/logo.png" alt="Sistema de Administración de Datos" style="height: 50px;">
+      <span class="brand-text">Panel</span>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-item">
+      <a href="../../index.html" class="nav-link">
+        <i class="bi bi-house"></i> Inicio
+      </a>
+    </div>
+
+    <div class="nav-item">
+      <a class="nav-link d-flex align-items-center" data-bs-toggle="collapse" href="#catalogos-submenu" role="button"
+        aria-expanded="false" aria-controls="catalogos-submenu">
+        <i class="bi bi-archive"></i> Catálogos
+      </a>
+      <div class="collapse" id="catalogos-submenu">
+        <ul class="submenu list-unstyled ps-3">
+          <li><a href="../empresa_interna_cat/index.html" class="nav-link"><i class="bi bi-buildings"></i>Empresas</a></li>
+          <li><a href="../tipo_gasto_cat/index.html" class="nav-link"><i class="bi bi-cash-coin"></i>Tipos de gasto</a></li>
+          <li><a href="../unidad_cat/index.html" class="nav-link"><i class="bi bi-rulers"></i>Unidades de medida</a></li>
+          <li><a href="../calidad_cat/index.html" class="nav-link"><i class="bi bi-award"></i>Calidades</a></li>
+          <li><a href="../color_cat/index.html" class="nav-link"><i class="bi bi-palette"></i>Colores</a></li>
+          <li><a href="../ubicacion_linea_manufactura/index.html" class="nav-link">
+            <i class="bi bi-globe"></i>Ubicaciones producción</a></li>
+          <li><a href="../impuesto_cat/index.html" class="nav-link"><i class="bi bi-coin"></i>Tasas de impuesto</a></li>
+          <li><a href="../turno/index.html" class="nav-link"><i class="bi bi-clock"></i>Turno</a></li>
+          <li><a href="../paro_tipo/index.html" class="nav-link"><i class="bi bi-tools"></i>Fallas</a></li>
+        </ul>
+      </div>
+
+      
+
+
+      <a class="nav-link d-flex align-items-center active" data-bs-toggle="collapse" href="#estructura-submenu" role="button"
+        aria-expanded="false" aria-controls="estructura-submenu">
+        <i class="bi bi-database"></i> Estructura Organizacional
+      </a>
+      <div class="collapse" id="estructura-submenu">
+        <ul class="submenu list-unstyled ps-3">
+          <li><a href="../empleado/index.html" class="nav-link active"><i class="bi bi-person-workspace"></i>Empleados</a></li>
+          <li><a href="../proceso/index.html" class="nav-link"><i class="bi bi-diagram-3"></i>Procesos</a></li>
+          <li><a href="../centro_costo/index.html" class="nav-link"><i class="bi bi-geo-alt"></i>Centros de costo</a></li>
+          <li><a href="../centro_costo_completo/index.html" class="nav-link">
+            <i class="bi bi-building"></i>Centros de costo completo</a></li>
+          <li><a href="../cc_participacion_gasto/index.html" class="nav-link">
+            <i class="bi bi-percent"></i>Participación gastos</a></li>
+        </ul>
+      </div>
+
+      <a class="nav-link d-flex align-items-center" data-bs-toggle="collapse" href="#finanzas-submenu" role="button"
+        aria-expanded="false" aria-controls="finanzas-submenu">
+        <i class="bi bi-bank"></i> Finanzas y gastos
+      </a>
+      <div class="collapse" id="finanzas-submenu">
+        <ul class="submenu list-unstyled ps-3">
+          <li><a href="../gasto_concepto_cat/index.html" class="nav-link">
+            <i class="bi bi-receipt"></i>Conceptos de gasto</a></li>
+          <li><a href="../gasto/index.html" class="nav-link"><i class="bi bi-credit-card"></i>Gasto</a></li>
+        </ul>
+      </div>
+
+      <a class="nav-link d-flex align-items-center" data-bs-toggle="collapse" href="#manufactura-submenu"
+        role="button" aria-expanded="false" aria-controls="manufactura-submenu">
+        <i class="bi bi-box-seam"></i> Producción
+      </a>
+      <div class="collapse" id="manufactura-submenu">
+        <ul class="submenu list-unstyled ps-3">
+          <li><a href="../linea_manufactura/index.html" class="nav-link"><i class="bi bi-hammer"></i>Línea de manufactura</a></li>
+          <li><a href="../maquina/index.html" class="nav-link"><i class="bi bi-robot"></i>Máquina</a></li>
+          <li><a href="../empleado_linea/index.html" class="nav-link"><i class="bi bi-person-workspace"></i>Asignar línea a empleado</a></li>
+          <li><a href="../linea_manufactura_ccc/index.html" class="nav-link"><i class="bi bi-bullseye"></i>Asignar línea a ccc</a></li>
+          <li><a href="../ruta_fab_producto/index.html" class="nav-link"><i class="bi bi-signpost-2"></i>Ruta de fabricacion</a></li>
+          <li><a href="../orden_fab/index.html" class="nav-link"><i class="bi bi-file-text"></i>Orden de fabricación</a></li>
+          <li><a href="../ticket_paro/index.html" class="nav-link"><i class="bi bi-bug"></i>Generar ticket de falla</a></li>
+          <li><a href="../ticket_prod/index.html" class="nav-link"><i class="bi bi-ticket"></i>Generar ticket de producción</a></li>
+          <li><a href="../contenedor/index.html" class="nav-link"><i class="bi bi-box"></i>Contenedor</a></li>
+        </ul>
+      </div>
+
+      <a class="nav-link d-flex align-items-center" data-bs-toggle="collapse" href="#materiales-submenu" role="button"
+        aria-expanded="false" aria-controls="materiales-submenu">
+        <i class="bi bi-cup-straw"></i> Existencias y materiales
+      </a>
+      <div class="collapse" id="materiales-submenu">
+        <ul class="submenu list-unstyled ps-3">
+          <li><a href="../producto_terminado/index.html" class="nav-link">
+            <i class="bi bi-upc-scan"></i>Producto terminado</a></li>
+          <li><a href="../proveedor/index.html" class="nav-link"><i class="bi bi-shop"></i> Proveedores</a></li>
+          <li><a href="../materia_prima/index.html" class="nav-link"><i class="bi bi-box-seam"></i> Materia Prima</a></li>
+          <li><a href="../stock_inventario/index.html" class="nav-link"><i class="bi bi-stack"></i> Stock inventario</a></li>
+          <li><a href="../lote/index.html" class="nav-link"><i class="bi bi-tags"></i> Lote</a></li>
+          <li><a href="../producto_componente/index.html" class="nav-link">
+            <i class="bi bi-puzzle"></i> Componentes de productos</a></li>
+          <li><a href="../presentacion_venta/index.html" class="nav-link">
+            <i class="bi bi-box-arrow-up"></i> Presentaciones para la venta</a></li>
+          <li><a href="../lista_precios/index.html" class="nav-link">
+            <i class="bi bi-card-list"></i> Listas de precios</a></li>
+          <li><a href="../componente_materia_prima/index.html" class="nav-link">
+            <i class="bi bi-diagram-3"></i> Asignación de materia prima a componentes</a></li>
+          <li><a href="../calidad_producto_destino/index.html" class="nav-link">
+            <i class="bi bi-arrow-repeat"></i> Reubicación de las calidades</a></li>
+        </ul>
+      </div>
+
+      <a class="nav-link d-flex align-items-center" href="../usuarios/index.html">
+        <i class="bi bi-people-fill"></i> Usuarios
+      </a>
+
+    </div>
+  </nav>
+</aside>
+
+<!-- Navegación móvil -->
+<div class="mobile-nav">
+  <a href="../../index.html" class="mobile-nav-item">
+    <i class="bi bi-house"></i><span>Inicio</span>
+  </a>
+  <a href="../../catalogos.html" class="mobile-nav-item">
+    <i class="bi bi-archive"></i><span>Catálogos</span>
+  </a>
+  <a href="../../estructura.html" class="mobile-nav-item active">
+    <i class="bi bi-database"></i><span>Estructura</span>
+  </a>
+  <a href="../../finanzas.html" class="mobile-nav-item">
+    <i class="bi bi-bank"></i><span>Finanzas</span>
+  </a>
+  <a href="../../manufactura.html" class="mobile-nav-item">
+    <i class="bi bi-box-seam"></i><span>Producción</span>
+  </a>
+  <a href="../../materiales.html" class="mobile-nav-item">
+    <i class="bi bi-cup-straw"></i><span>Existencias</span>
+  </a>
+</div>
+
+
+
+  <main class="main-content">
+    <header class="content-header d-flex align-items-center justify-content-between">
+      <div>
+        <h2 class="mb-0">Empleados</h2>
+        <p class="mb-0">Información de Empleados</p>
+      </div>
+      <!-- Información del usuario y logout -->
+      <div class="user-info-container d-flex align-items-center gap-3">
+        <div class="user-info-text text-end">
+          <div class="user-name" id="user-name">Cargando...</div>
+          <small class="user-role" id="user-role">-</small>
+        </div>
+        <button class="btn btn-logout" title="Cerrar sesión">
+          <i class="bi bi-box-arrow-right"></i> Salir
+        </button>
+      </div>
+    </header>
+
+    <section class="content-body">
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalForm" id="btnNuevo">
+          <i class="bi bi-plus-lg me-1"></i> Nuevo
+        </button>
+
+        <button class="btn btn-outline-secondary" id="btnVerTodo">
+          <i class="bi bi-table me-1"></i> Ver todo
+        </button>
+
+        <button class="btn btn-primary" id="btnGenerarReporte">
+          <i class="bi bi-funnel me-1"></i> Generar reporte
+        </button>
+
+
+
+        <!-- Modal: Generar reporte (filtros simples) -->
+        <div class="modal fade" id="modalReporte" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-md modal-dialog-scrollable">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title">Generar reporte de empleados</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+              </div>
+              <div class="modal-body">
+                <form class="row g-3">
+                  <!-- Búsqueda simple -->
+                  <div class="col-12">
+                    <label class="form-label">Buscar</label>
+                    <input class="form-control" id="rep_busqueda" placeholder="Escribe parte del Día">
+                    <small class="text-muted">Se buscará en día (contiene).</small>
+                  </div>
+
+                  <!-- Opciones básicas -->
+                  <div class="col-6">
+                    <label class="form-label">Límite (opcional)</label>
+                    <input type="number" class="form-control" id="rep_limit" min="1" max="10000" placeholder="100">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Salida</label>
+                    <select class="form-select" id="rep_salida">
+                      <option value="html" selected>HTML (ver en navegador)</option>
+                      <option value="pdf">PDF (descargar)</option>
+                    </select>
+                  </div>
+
+                  <!-- Avanzado (mostrado bajo demanda) -->
+                  <div class="col-12">
+                    <a class="link-secondary small" data-bs-toggle="collapse" href="#repAvanzado" role="button"
+                      aria-expanded="false" aria-controls="repAvanzado">
+                      Opciones avanzadas (título/subtítulo, filtros exactos)
+                    </a>
+                    <div class="collapse mt-2" id="repAvanzado">
+                      <div class="row g-3">
+                        <div class="col-12">
+                          <label class="form-label">Título</label>
+                          <input class="form-control" id="rep_titulo" placeholder="Listado de empleados">
+                        </div>
+                        <div class="col-12">
+                          <label class="form-label">Subtítulo</label>
+                          <input class="form-control" id="rep_subtitulo" placeholder="Listado con filtros">
+                        </div>
+                        <div class="col-6">
+                          <label class="form-label">ID exacto (id_empleado)</label>
+                          <input type="number" class="form-control" id="rep_id_empleado" min="1">
+                        </div>
+                        <div class="col-6">
+                          <label class="form-label">Código exacto (codigo)</label>
+                          <input class="form-control" id="rep_codigo" placeholder="p. ej., ADM">
+                        </div>
+                        <div class="col-6">
+                          <label class="form-label">Nombre contiene con (nombre__like)</label>
+                          <input class="form-control" id="rep_nombre_like" placeholder="p. ej., CA">
+                        </div>
+                        <div class="col-6">
+                          <label class="form-label">Apellido contiene (apellido__like)</label>
+                          <input class="form-control" id="rep_apellido_like" placeholder="p. ej., textil">
+                        </div>
+                        <div class="col-6">
+                          <label class="form-label">RFC exacta (rfc__like)</label>
+                          <input class="form-control" id="rep_rfc" placeholder="p. ej., ADM">
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+              </div>
+
+              <div class="modal-footer">
+                <div class="me-auto">
+                  <button class="btn btn-outline-secondary" id="repPreviewJson">
+                    <i class="bi bi-braces-asterisk me-1"></i> Previsualizar JSON
+                  </button>
+                </div>
+                <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button class="btn btn-primary" id="repGenerarBtn">
+                  <i class="bi bi-play-circle me-1"></i> Generar
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+
+        <div class="ms-auto d-flex gap-2">
+          <div class="input-group">
+            <span class="input-group-text"></span>
+            <input class="form-control" id="busqueda" placeholder="Buscar...">
+          </div>
+          <button class="btn btn-outline-secondary" id="btnBuscar"><i class="bi bi-search"></i></button>
+          <button class="btn btn-outline-secondary" id="btnLimpiar"><i class="bi bi-eraser"></i></button>
+        </div>
+      </div>
+
+
+      <div class="card">
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle" id="tablaModulo">
+
+
+              <thead class="table-light">
+                <tr>
+                  <th data-sort="codigo" class="sortable">
+                    Código <i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>
+                  <th data-sort="nombre" class="sortable">
+                    Nombre <i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>
+                  <th data-sort="apellido_p" class="sortable">
+                    Apellido Paterno<i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>
+                  <th data-sort="apellido_m" class="sortable">
+                    Apellido Materno <i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>
+                  <th data-sort="rfc" class="sortable">
+                    RFC <i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>
+                  <!--<th data-sort="curp" class="sortable">
+                    CURP <i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>
+                  <th data-sort="telefono" class="sortable">
+                    Teléfono <i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>
+                  <th data-sort="celular" class="sortable">
+                    Celular <i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>
+                  <th data-sort="email" class="sortable">
+                    Correo Electrónico <i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>
+                  <th data-sort="direccion" class="sortable">
+                    Dirección <i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>
+                  <th data-sort="colonia" class="sortable">
+                    Colonia <i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>
+                  <th data-sort="ciudad" class="sortable">
+                    Ciudad <i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>
+                  <th data-sort="estado" class="sortable">
+                    Estado <i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>
+                  <th data-sort="cp" class="sortable">
+                    Código Postal <i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>
+                  <th data-sort="fecha_nacimiento" class="sortable">
+                    Fecha de Nacimiento <i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>
+                  <th data-sort="fecha_alta" class="sortable">
+                    Fecha de Alta <i class="bi bi-arrow-down-up ms-1"></i>
+                  </th>-->
+                  <th class="text-end">Acciones</th>
+                </tr>
+              </thead>
+
+
+
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal fade" id="modalForm" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalTitle">Nuevo</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <form id="formModulo" class="row g-3">
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Código</label>
+              <input required class="form-control" id="codigo">
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Nombre</label>
+              <input required class="form-control" id="nombre">
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Apellido Paterno</label>
+              <input required class="form-control" id="apellido_p">
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Apellido Materno</label>
+              <input class="form-control" id="apellido_m">
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">RFC</label>
+              <input class="form-control" id="rfc">
+            </div>
+
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">CURP</label>
+              <input class="form-control" id="curp">
+            </div>
+
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Teléfono</label>
+              <input class="form-control" id="telefono">
+            </div>
+
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Celular</label>
+              <input required class="form-control" id="celular">
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Correo Electrónico</label>
+              <input class="form-control" id="email" type="email">
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Dirección</label>
+              <input class="form-control" id="direccion">
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Colonia</label>
+              <input class="form-control" id="colonia">
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Ciudad</label>
+              <input class="form-control" id="ciudad">
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Estado</label>
+              <input class="form-control" id="estado">
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Código Postal</label>
+              <input class="form-control" id="cp">
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Sexo</label>
+              <select class="form-control" id="sexo">
+                <option value="" disabled selected>Elige una opción</option>
+                <option value="Mujer">Mujer</option>
+                <option value="Hombre">Hombre</option>
+                <option value="Ninguno">Ninguno</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Estado Civil</label>
+              <select class="form-control" id="estado_civil">
+                <option value="" disabled selected>Elige una opción</option>
+                <option value="Soltero">Soltero</option>
+                <option value="Casado">Casado</option>
+                <option value="Unión Libre">Unión Libre</option>
+                <option value="Divorciado">Divorciado</option>
+                <option value="Viudo">Viudo</option>
+                <option value="Ninguno">Ninguno</option>
+              </select>
+            </div>
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Grado de estudios</label>
+              <select class="form-control" id="grado_estudios">
+                <option value="" disabled selected>Elige una opción</option>
+                <option value="Ninguno">Ninguno</option>
+                <option value="Primaria">Primaria</option>
+                <option value="Secundaria">Secundaria</option>
+                <option value="Preparatoria">Preparatoria</option>
+                <option value="Licenciatura">Licenciatura</option>
+                <option value="Maestría">Maestría</option>
+                <option value="Doctorado">Doctorado</option>
+                <option value="Otro">Otro</option>
+              </select>
+            </div>
+
+
+
+
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Fecha de Nacimiento</label>
+              <input class="form-control" id="fecha_nacimiento" type="date">
+            </div>
+
+
+
+            <div class="col-12 col-md-3">
+              <label class="form-label">Fecha de Alta</label>
+              <input class="form-control" id="fecha_alta" type="date">
+            </div>
+
+
+            <div class="col-md-6">
+              <label class="form-label">Adjuntar foto</label>
+              <input type="file" class="form-control" id="foto_file" accept="image/jpeg,image/png">
+              <small class="text-muted d-block mt-1">JPG o PNG, máx 5MB</small>
+            </div>
+
+            <!-- Vista previa de foto -->
+            <div class="col-12" id="foto_preview" style="display:none;">
+              <div class="card border-info">
+                <div class="card-header bg-info text-white">
+                  <small>Vista previa</small>
+                </div>
+                <div class="card-body text-center p-2">
+                  <img id="foto_preview_img" src="" alt="Preview"
+                    style="max-width:200px; max-height:200px; object-fit:cover;">
+                </div>
+              </div>
+            </div>
+
+            <!-- Campo oculto para la ruta -->
+            <input type="hidden" id="foto_path" value="">
+
+
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-primary" id="btnGuardar">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Auth module: verify session -->
+  <script type="module" src="../../assets/auth-check.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+
+</html>
+
+
+
+
